@@ -1,335 +1,442 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rajput's Trading Bot</title>
+
 <style>
-:root{--bg:#08080d;--panel:#12121d;--purple:#9b5cff;--text:#f5f2ff;--muted:#aaa3bd;--green:#35d49a;--red:#ff5578;--border:#29243b}
+:root {
+  --bg:#08080d;
+  --panel:#12121c;
+  --purple:#9147ff;
+  --purple2:#6b25d9;
+  --white:#f5f3ff;
+  --muted:#9290a5;
+  --green:#20d99a;
+  --red:#ff5574;
+  --border:#282438;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{padding:22px 16px;background:linear-gradient(120deg,#17102b,#090910);border-bottom:1px solid var(--border)}
-h1{font-size:22px;margin:0;color:#c9a6ff}
-.sub{font-size:12px;color:var(--muted);margin-top:7px}
-main{padding:14px;max-width:1100px;margin:auto}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;min-width:0}
-.card h3{font-size:13px;color:#c9a6ff;margin:0 0 12px}
-.big{font-size:22px;font-weight:bold;overflow-wrap:anywhere}
+body{
+  margin:0;background:var(--bg);color:var(--white);
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:18px 15px;background:#10101a;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  position:sticky;top:0;z-index:5;
+}
+.logo{font-size:19px;font-weight:bold;color:#bd91ff}
+.logo span{color:white}
+.status{font-size:11px;color:var(--muted)}
+.container{max-width:1100px;margin:auto;padding:15px}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:13px;padding:15px;margin-bottom:14px;
+}
+h2{font-size:17px;margin:0 0 14px}
+h3{font-size:14px;margin:0 0 10px;color:#c5a4ff}
 .muted{color:var(--muted);font-size:12px}
-.green{color:var(--green)}.red{color:var(--red)}
-button{background:#8e4cff;color:white;border:0;border-radius:8px;padding:11px 15px;font-weight:bold}
-button:disabled{opacity:.5}
-select{background:#1c1928;color:white;border:1px solid var(--border);padding:9px;border-radius:8px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse;font-size:12px;min-width:650px}
-th,td{padding:11px 8px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
-th{color:#c9a6ff}
+input,button{
+  width:100%;padding:13px;border-radius:8px;
+  border:1px solid var(--border);background:#090912;
+  color:white;margin:6px 0;font-size:14px;
+}
+button{
+  background:var(--purple);border:0;
+  font-weight:bold;cursor:pointer;
+}
+button.secondary{background:#252033}
+button:active{opacity:.8}
+.grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+}
+.metric{
+  background:#0c0c14;padding:13px;border-radius:10px;
+  border:1px solid var(--border);
+}
+.metric strong{display:block;font-size:19px;margin-top:7px}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.purple{color:#bd91ff}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{
+  padding:11px 7px;text-align:left;
+  border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+th{color:#b99aef}
 .tablewrap{overflow-x:auto}
-.pill{padding:5px 8px;border-radius:20px;background:#29213e;font-size:11px}
-.notice{font-size:12px;color:var(--muted);line-height:1.6}
-a{color:#c9a6ff}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
-#status{font-size:12px;color:var(--muted)}
-@media(max-width:500px){.big{font-size:18px}.card{padding:11px}h1{font-size:19px}}
+.hidden{display:none!important}
+#login{
+  max-width:390px;margin:65px auto;padding:20px;
+}
+#login h1{text-align:center;color:#bd91ff}
+.signal{
+  border:1px solid var(--border);border-radius:9px;
+  padding:12px;margin:9px 0;background:#0b0b13;
+}
+.signal strong{color:#bd91ff}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+.small{font-size:11px;color:var(--muted)}
 </style>
 </head>
+
 <body>
+
 <header>
-  <h1>♛ RAJPUT'S TRADING BOT</h1>
-  <div class="sub">MARKET SCANNER • SMART MONEY CONCEPTS • CRYPTO</div>
+  <div class="logo">RAJPUT'S <span>TRADING BOT</span></div>
+  <div class="status" id="connection">Backend: Not connected</div>
 </header>
 
-<main>
-  <div class="grid">
-    <div class="card">
-      <h3>BOT STATUS</h3>
-      <div class="big green" id="botStatus">STARTING...</div>
-      <div class="muted" id="lastScan">Waiting for first scan</div>
+<!-- LOGIN -->
+<section id="login" class="card">
+  <h1>RAJPUT'S BOT</h1>
+  <p class="muted" style="text-align:center">
+    Private Trading Dashboard
+  </p>
+
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password">
+
+  <button onclick="login()">LOGIN</button>
+  <p id="loginMessage" class="muted"></p>
+
+  <p class="small">
+    Login security will work after the Cloudflare authentication
+    backend is deployed. Do not use this page alone to protect
+    private trading data.
+  </p>
+</section>
+
+<!-- DASHBOARD -->
+<main id="dashboard" class="container hidden">
+
+  <div class="card">
+    <h2>Market Overview</h2>
+    <div class="grid">
+      <div class="metric">
+        <span class="muted">BTC / USDT</span>
+        <strong id="btc">Loading...</strong>
+      </div>
+      <div class="metric">
+        <span class="muted">ETH / USDT</span>
+        <strong id="eth">Loading...</strong>
+      </div>
+      <div class="metric">
+        <span class="muted">BNB / USDT</span>
+        <strong id="bnb">Loading...</strong>
+      </div>
+      <div class="metric">
+        <span class="muted">SOL / USDT</span>
+        <strong id="sol">Loading...</strong>
+      </div>
     </div>
-    <div class="card">
-      <h3>SETUP CANDIDATES</h3>
-      <div class="big" id="candidateCount">0</div>
-      <div class="muted">Not guaranteed trade signals</div>
+    <p class="small">Prices: Binance public market data</p>
+  </div>
+
+  <div class="card">
+    <h2>Scanner Status</h2>
+    <div class="grid">
+      <div class="metric">
+        <span class="muted">Backend</span>
+        <strong id="backendStatus">Offline</strong>
+      </div>
+      <div class="metric">
+        <span class="muted">Last Scan</span>
+        <strong id="lastScan">--</strong>
+      </div>
+      <div class="metric">
+        <span class="muted">Active Signals</span>
+        <strong id="signalCount">0</strong>
+      </div>
+      <div class="metric">
+        <span class="muted">Scanner</span>
+        <strong>Waiting</strong>
+      </div>
     </div>
   </div>
 
   <div class="card">
-    <div class="row">
-      <h3>LIVE CRYPTO PRICES</h3>
-      <span class="pill">BINANCE PUBLIC DATA</span>
-    </div>
-    <div class="grid" id="prices">
-      <div class="muted">Loading prices...</div>
-    </div>
+    <h2>Cloudflare Backend Settings</h2>
+    <input id="workerUrl" type="url"
+      placeholder="Paste your Cloudflare Worker URL">
+    <button onclick="saveBackend()">CONNECT BACKEND</button>
+    <button class="secondary" onclick="checkBackend()">TEST CONNECTION</button>
+    <p id="backendMessage" class="muted">
+      Backend URL not configured.
+    </p>
   </div>
 
   <div class="card">
-    <div class="row">
-      <h3>MARKET SCANNER</h3>
-      <button id="scanBtn" onclick="scanAll()">SCAN NOW</button>
+    <h2>Trading Signals</h2>
+    <p class="muted">
+      Signals will appear here after the backend is connected.
+    </p>
+    <div id="signals">
+      <p class="muted">No signals received.</p>
     </div>
-    <p class="notice">Scanning BTC, ETH, BNB and SOL across Weekly, Daily, 4H, 1H, 15M, 5M and 3M timeframes.</p>
-    <div id="status">Connecting to market data...</div>
+    <button class="secondary" onclick="loadSignals()">
+      REFRESH SIGNALS
+    </button>
+  </div>
+
+  <div class="card">
+    <h2>Market Watchlist</h2>
     <div class="tablewrap">
       <table>
         <thead>
-          <tr>
-            <th>PAIR</th><th>TIMEFRAME</th><th>DIRECTION</th>
-            <th>SCORE</th><th>ENTRY</th><th>STOP LOSS</th>
-            <th>TARGET (2R)</th><th>STATUS</th>
-          </tr>
+          <tr><th>Asset</th><th>Price</th><th>Source</th></tr>
         </thead>
-        <tbody id="results">
-          <tr><td colspan="8">Waiting for scan...</td></tr>
+        <tbody id="watchlist">
+          <tr><td colspan="3">Loading...</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
   <div class="card">
-    <h3>STRATEGY CHECKLIST</h3>
-    <p class="notice">
-      • Higher timeframe EMA trend context<br>
-      • Liquidity sweep of previous 20 candles<br>
-      • Market structure range break (MSS proxy)<br>
-      • Three-candle Fair Value Gap (FVG)<br>
-      • Candle displacement check<br>
-      • RSI, ATR and volume context<br>
-      • Closed candles only
-    </p>
+    <h2>Strategy Modules</h2>
+    <div class="grid">
+      <div class="metric">HTF Bias<br><strong>Backend pending</strong></div>
+      <div class="metric">Liquidity Sweep<br><strong>Backend pending</strong></div>
+      <div class="metric">MSS / Displacement<br><strong>Backend pending</strong></div>
+      <div class="metric">FVG / IFVG<br><strong>Backend pending</strong></div>
+      <div class="metric">SMT Confirmation<br><strong>Backend pending</strong></div>
+      <div class="metric">News Filter<br><strong>Backend pending</strong></div>
+    </div>
   </div>
 
   <div class="card">
-    <h3>ECONOMIC CALENDAR</h3>
-    <p class="notice">External calendar. Check important news before considering any setup.</p>
-    <iframe
-      src="https://www.tradingview.com/widgetembed/?frameElementId=economic_calendar&symbol=FX%3AEURUSD&interval=1D&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=f1f3f6&studies=[]&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&locale=en"
-      width="100%" height="420" frameborder="0">
-    </iframe>
-  </div>
-
-  <div class="card">
-    <h3>IMPORTANT LIMITATIONS</h3>
-    <p class="notice">
-      This is an experimental technical-pattern scanner, not a proven profitable trading system.
-      Scores are not win probabilities. It does not execute trades, verify order flow,
-      calculate true SMT divergence or fully validate IFVG retests.
-      Forex and Gold feeds are not connected yet. Economic calendar is an external embed.
-      GitHub Pages scans only while this page is open. No background 24/7 server is included.
-      Always independently verify signals and test on a demo account first.
+    <h2>Risk Disclaimer</h2>
+    <p class="muted">
+      Signals are analytical candidates, not guaranteed profitable
+      trades. Always verify the setup and manage risk.
+      No automatic trade execution is enabled.
     </p>
   </div>
+
+  <button class="secondary" onclick="logout()">LOG OUT</button>
+
 </main>
 
-<footer>RAJPUT'S TRADING BOT • EXPERIMENTAL SCANNER</footer>
+<footer>
+  RAJPUT'S TRADING BOT · PRIVATE DASHBOARD
+</footer>
 
 <script>
-const symbols=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT"];
-const frames=["1w","1d","4h","1h","15m","5m","3m"];
-let results=[];
-let busy=false;
+let BACKEND = localStorage.getItem("rajput_backend") || "";
+let TOKEN = sessionStorage.getItem("rajput_token") || "";
 
-const $=id=>document.getElementById(id);
-const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:4});
+const $ = id => document.getElementById(id);
 
-async function getJSON(url){
-  const r=await fetch(url);
-  if(!r.ok)throw new Error("Market API error "+r.status);
-  return r.json();
+if (BACKEND) $("workerUrl").value = BACKEND;
+
+function showDashboard(){
+  $("login").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  loadPrices();
+  checkBackend();
 }
 
-async function priceFeed(){
-  try{
-    const data=await getJSON("https://api.binance.com/api/v3/ticker/price");
-    const wanted=data.filter(x=>symbols.includes(x.symbol));
-    $("prices").innerHTML=wanted.map(x=>`
-      <div class="card">
-        <div class="muted">${x.symbol}</div>
-        <div class="big">$${fmt(x.price)}</div>
-      </div>`).join("");
-  }catch(e){
-    $("prices").innerHTML='<div class="muted">Price feed unavailable. Refresh later.</div>';
-  }
-}
+async function login(){
+  const email = $("email").value.trim();
+  const password = $("password").value;
 
-function ema(values,period){
-  if(values.length<period)return null;
-  let k=2/(period+1);
-  let value=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
-  for(let i=period;i<values.length;i++)value=values[i]*k+value*(1-k);
-  return value;
-}
-
-function rsi(values,period=14){
-  if(values.length<=period)return 50;
-  let gains=0,losses=0;
-  for(let i=values.length-period;i<values.length;i++){
-    const d=values[i]-values[i-1];
-    if(d>0)gains+=d;else losses-=d;
-  }
-  if(losses===0)return 100;
-  const rs=(gains/period)/(losses/period);
-  return 100-(100/(1+rs));
-}
-
-function analyse(candles,symbol,tf){
-  if(!Array.isArray(candles)||candles.length<35)return null;
-
-  // Ignore the currently forming candle
-  const data=candles.slice(0,-1);
-  const last=data[data.length-1];
-  const previous=data[data.length-2];
-
-  const opens=data.map(c=>+c[1]);
-  const highs=data.map(c=>+c[2]);
-  const lows=data.map(c=>+c[3]);
-  const closes=data.map(c=>+c[4]);
-  const volumes=data.map(c=>+c[5]);
-
-  const close=closes.at(-1);
-  const open=opens.at(-1);
-  const high=highs.at(-1);
-  const low=lows.at(-1);
-
-  const history=data.slice(-21,-1);
-  const oldHigh=Math.max(...history.map(c=>+c[2]));
-  const oldLow=Math.min(...history.map(c=>+c[3]));
-
-  const sweepLow=low<oldLow&&close>oldLow;
-  const sweepHigh=high>oldHigh&&close<oldHigh;
-
-  const bullishMSS=close>oldHigh;
-  const bearishMSS=close<oldLow;
-
-  const c1=data[data.length-3];
-  const c3=data[data.length-1];
-  const bullishFVG=+c1[2]<+c3[3];
-  const bearishFVG=+c1[3]>+c3[2];
-
-  const bodies=data.slice(-15,-1).map(c=>Math.abs(+c[4]-+c[1]));
-  const avgBody=bodies.reduce((a,b)=>a+b,0)/(bodies.length||1);
-  const displacement=Math.abs(close-open)>avgBody*1.3;
-
-  const e20=ema(closes.slice(-50),20);
-  const e50=ema(closes.slice(-70),50);
-  const trendUp=e20!==null&&e50!==null&&e20>e50;
-  const trendDown=e20!==null&&e50!==null&&e20<e50;
-
-  const currentRSI=rsi(closes);
-  const avgVol=volumes.slice(-21,-1).reduce((a,b)=>a+b,0)/20;
-  const volumeOK=volumes.at(-1)>avgVol;
-
-  let direction="WAIT",score=0,reasons=[];
-  if(sweepLow){score++;reasons.push("Low sweep");}
-  if(sweepHigh){score++;reasons.push("High sweep");}
-  if(bullishMSS){direction="BULLISH";score++;reasons.push("Bullish MSS proxy");}
-  if(bearishMSS){direction="BEARISH";score++;reasons.push("Bearish MSS proxy");}
-  if(bullishFVG){reasons.push("Bullish FVG");}
-  if(bearishFVG){reasons.push("Bearish FVG");}
-  if(displacement){score++;reasons.push("Displacement");}
-  if(volumeOK){score++;reasons.push("Volume above average");}
-
-  if(direction==="BULLISH"&&bullishFVG)score++;
-  if(direction==="BEARISH"&&bearishFVG)score++;
-  if(direction==="BULLISH"&&trendUp)score++;
-  if(direction==="BEARISH"&&trendDown)score++;
-
-  // ATR estimate from recent true ranges
-  const trs=[];
-  for(let i=data.length-14;i<data.length;i++){
-    const prevClose=closes[i-1];
-    trs.push(Math.max(highs[i]-lows[i],Math.abs(highs[i]-prevClose),Math.abs(lows[i]-prevClose)));
-  }
-  const atr=trs.reduce((a,b)=>a+b,0)/trs.length;
-
-  let entry=close,sl=0,tp=0;
-  if(direction==="BULLISH"){
-    sl=close-atr*1.5;tp=close+(close-sl)*2;
-  }else if(direction==="BEARISH"){
-    sl=close+atr*1.5;tp=close-(sl-close)*2;
-  }
-
-  const candidate=direction!=="WAIT"&&score>=4;
-  return {
-    symbol,tf,direction,score,entry,sl,tp,candidate,
-    rsi:currentRSI,
-    reasons:reasons.join(", ")
-  };
-}
-
-async function scanOne(symbol,tf){
-  const url=`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${tf}&limit=100`;
-  const candles=await getJSON(url);
-  return analyse(candles,symbol,tf);
-}
-
-function render(){
-  const rows=results.filter(Boolean);
-  const candidates=rows.filter(x=>x.candidate);
-  $("candidateCount").textContent=candidates.length;
-
-  if(!rows.length){
-    $("results").innerHTML='<tr><td colspan="8">No data available yet.</td></tr>';
+  if(!email || !password){
+    $("loginMessage").textContent = "Email aur password enter karo.";
     return;
   }
 
-  $("results").innerHTML=rows.map(x=>{
-    const directionClass=x.direction==="BULLISH"?"green":x.direction==="BEARISH"?"red":"";
-    const status=x.candidate?"SETUP CANDIDATE":"WAIT";
-    return `<tr>
-      <td>${x.symbol}</td>
-      <td>${x.tf.toUpperCase()}</td>
-      <td class="${directionClass}">${x.direction}</td>
-      <td>${x.score}/7</td>
-      <td>${fmt(x.entry)}</td>
-      <td>${x.direction==="WAIT"?"—":fmt(x.sl)}</td>
-      <td>${x.direction==="WAIT"?"—":fmt(x.tp)}</td>
-      <td>${status}</td>
-    </tr>`;
-  }).join("");
-}
-
-async function scanAll(){
-  if(busy)return;
-  busy=true;
-  $("scanBtn").disabled=true;
-  $("botStatus").textContent="SCANNING";
-  $("status").textContent="Fetching closed candles from Binance...";
-  const fresh=[];
+  if(!BACKEND){
+    $("loginMessage").textContent =
+      "Pehle Cloudflare backend connect karna hoga.";
+    return;
+  }
 
   try{
-    for(const symbol of symbols){
-      for(const tf of frames){
-        try{
-          const result=await scanOne(symbol,tf);
-          if(result)fresh.push(result);
-          $("status").textContent=`Scanning ${symbol} • ${tf}`;
-        }catch(e){
-          console.log(symbol,tf,e);
-        }
-      }
+    const response = await fetch(BACKEND + "/auth/login", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email,password})
+    });
+
+    const data = await response.json();
+
+    if(!response.ok || !data.token){
+      throw new Error(data.error || "Login failed");
     }
 
-    results=fresh;
-    render();
-    $("lastScan").textContent="Last scan: "+new Date().toLocaleTimeString();
-    $("status").textContent=`Scan complete • ${fresh.length} market/timeframe checks`;
-    $("botStatus").textContent="ONLINE";
-  }catch(e){
-    $("status").textContent="Scan error: "+e.message;
-    $("botStatus").textContent="CONNECTION ERROR";
-  }finally{
-    busy=false;
-    $("scanBtn").disabled=false;
+    TOKEN = data.token;
+    sessionStorage.setItem("rajput_token", TOKEN);
+    showDashboard();
+
+  }catch(error){
+    $("loginMessage").textContent =
+      "Login error: " + error.message;
   }
 }
 
-priceFeed();
-scanAll();
-setInterval(priceFeed,5000);
-setInterval(scanAll,60000);
+function logout(){
+  TOKEN = "";
+  sessionStorage.removeItem("rajput_token");
+  $("dashboard").classList.add("hidden");
+  $("login").classList.remove("hidden");
+}
+
+function saveBackend(){
+  let url = $("workerUrl").value.trim().replace(/\/+$/,"");
+
+  if(!url.startsWith("https://")){
+    $("backendMessage").textContent =
+      "Valid HTTPS Worker URL enter karo.";
+    return;
+  }
+
+  BACKEND = url;
+  localStorage.setItem("rajput_backend", BACKEND);
+  $("backendMessage").textContent = "URL saved. Testing...";
+  checkBackend();
+}
+
+async function api(path){
+  if(!BACKEND) throw new Error("Backend URL missing");
+
+  const response = await fetch(BACKEND + path,{
+    headers: TOKEN ? {"Authorization":"Bearer " + TOKEN} : {}
+  });
+
+  const data = await response.json();
+
+  if(!response.ok){
+    throw new Error(data.error || "Request failed");
+  }
+
+  return data;
+}
+
+async function checkBackend(){
+  if(!BACKEND){
+    $("connection").textContent = "Backend: Not connected";
+    $("backendStatus").textContent = "Offline";
+    return;
+  }
+
+  try{
+    const data = await api("/health");
+    $("connection").textContent = "Backend: Connected";
+    $("backendStatus").textContent = "Online";
+    $("backendMessage").textContent =
+      data.message || "Backend connection successful.";
+  }catch(error){
+    $("connection").textContent = "Backend: Offline";
+    $("backendStatus").textContent = "Offline";
+    $("backendMessage").textContent =
+      "Connection failed: " + error.message;
+  }
+}
+
+async function loadSignals(){
+  if(!BACKEND){
+    $("signals").textContent = "Connect backend first.";
+    return;
+  }
+
+  try{
+    const data = await api("/signals");
+    const list = Array.isArray(data.signals) ? data.signals : [];
+
+    $("signalCount").textContent = list.length;
+    $("lastScan").textContent =
+      data.lastScan ? new Date(data.lastScan).toLocaleTimeString() : "--";
+
+    $("signals").replaceChildren();
+
+    if(!list.length){
+      $("signals").textContent = "No qualifying signals right now.";
+      return;
+    }
+
+    list.forEach(signal=>{
+      const box = document.createElement("div");
+      box.className = "signal";
+
+      const title = document.createElement("strong");
+      title.textContent =
+        (signal.symbol || "Unknown") + " · " +
+        (signal.direction || "WAIT");
+
+      const details = document.createElement("p");
+      details.className = "muted";
+      details.textContent =
+        "Entry: " + (signal.entry ?? "--") +
+        " | SL: " + (signal.stopLoss ?? "--") +
+        " | TP1: " + (signal.tp1 ?? "--");
+
+      const reason = document.createElement("p");
+      reason.className = "small";
+      reason.textContent = signal.reason || "No explanation supplied.";
+
+      box.append(title,details,reason);
+      $("signals").appendChild(box);
+    });
+
+  }catch(error){
+    $("signals").textContent = "Signals unavailable: " + error.message;
+  }
+}
+
+async function loadPrices(){
+  const assets = ["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT"];
+
+  try{
+    const response = await fetch(
+      "https://api.binance.com/api/v3/ticker/price"
+    );
+    if(!response.ok) throw new Error("Price service unavailable");
+
+    const data = await response.json();
+
+    assets.forEach(symbol=>{
+      const item = data.find(x=>x.symbol===symbol);
+      if(!item) return;
+
+      const short = symbol.replace("USDT","");
+      $(short.toLowerCase()).textContent =
+        "$" + Number(item.price).toLocaleString("en-US",{
+          maximumFractionDigits:2
+        });
+
+      const row = document.createElement("tr");
+      const name = document.createElement("td");
+      const price = document.createElement("td");
+      const source = document.createElement("td");
+
+      name.textContent = short;
+      price.textContent = "$" + Number(item.price).toLocaleString();
+      source.textContent = "Binance";
+
+      row.append(name,price,source);
+      $("watchlist").appendChild(row);
+    });
+
+  }catch(error){
+    $("btc").textContent = "Unavailable";
+  }
+}
+
+if(TOKEN && BACKEND){
+  showDashboard();
+}
+
+loadPrices();
+setInterval(loadPrices,15000);
+setInterval(()=>{
+  if(TOKEN && BACKEND) loadSignals();
+},30000);
 </script>
+
 </body>
 </html>
