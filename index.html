@@ -1,45 +1,187 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rajput's Trading Bot</title>
 <style>
-body{background:#09090f;color:white;font-family:Arial;padding:20px}
-h1{color:#c084fc;text-align:center}
-.card{background:#1b1725;border:1px solid #7545a8;border-radius:15px;padding:18px;margin:15px 0}
-.price{font-size:30px;color:#c084fc}
-.status{color:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;background:#090910;color:#eee;font-family:Arial,sans-serif;padding:15px}
+h1{color:#c084fc;text-align:center;font-size:25px}
+h2{font-size:18px;color:#d8b4fe}
+.card{background:#191624;border:1px solid #68418e;border-radius:14px;padding:15px;margin:12px 0}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.price{font-size:28px;color:#c084fc;font-weight:bold}
+.small{font-size:12px;color:#aaa}
+.good{color:#55df9a}.bad{color:#ff7777}.wait{color:#f5c66b}
+button,select{background:#30203f;color:white;border:1px solid #8755ae;border-radius:8px;padding:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:9px 4px;border-bottom:1px solid #393044;text-align:left}
+.pill{background:#30203f;border-radius:20px;padding:5px 9px;font-size:12px}
+#signals p{border-bottom:1px solid #393044;padding-bottom:8px}
+iframe{width:100%;height:420px;border:0;background:white;border-radius:8px}
 </style>
 </head>
 <body>
+
 <h1>RAJPUT'S TRADING BOT</h1>
+<p class="small" style="text-align:center">MULTI-TIMEFRAME MARKET INTELLIGENCE</p>
+
 <div class="card">
-<h2>BTC / USDT</h2>
-<div class="price" id="price">Connecting...</div>
-<p class="status" id="status">Connecting to Binance</p>
+ <div class="row">
+  <b>BTC / USDT</b>
+  <span class="pill" id="connection">Connecting...</span>
+ </div>
+ <div class="price" id="price">Loading...</div>
+ <div class="small" id="updated">Waiting for Binance data</div>
 </div>
+
 <div class="card">
-<h3>Trading Analysis</h3>
-<p>Liquidity Sweep: Waiting</p>
-<p>MSS / Displacement: Waiting</p>
-<p>IFVG: Waiting</p>
-<p>No verified trade signal yet.</p>
+ <h2>Market Scanner</h2>
+ <div class="row">
+  <span>Market: <b>BTCUSDT</b></span>
+  <button onclick="scanAll()">Scan Now</button>
+ </div>
+ <p class="small">Source: Binance public market candles</p>
+ <div style="overflow-x:auto">
+ <table>
+ <thead><tr><th>TF</th><th>Trend</th><th>Liquidity</th><th>MSS</th><th>FVG</th></tr></thead>
+ <tbody id="scanner">
+ <tr><td colspan="5">Loading market data...</td></tr>
+ </tbody>
+ </table>
+ </div>
 </div>
+
+<div class="card">
+ <h2>Trade Setup Monitor</h2>
+ <div id="signals">No verified setup yet. Scanning market...</div>
+ <p class="small">A detected pattern is not automatically a trade recommendation. Confirmation and risk checks are required.</p>
+</div>
+
+<div class="card">
+ <h2>Market Intelligence</h2>
+ <p>Volume: <b id="volume">Loading...</b></p>
+ <p>Volatility (ATR): <b id="atr">Loading...</b></p>
+ <p>Daily change: <b id="change">Loading...</b></p>
+ <p>Market bias: <b id="bias">Calculating...</b></p>
+</div>
+
+<div class="card">
+ <h2>Economic Calendar & News</h2>
+ <p class="small">External TradingView economic calendar. Verify important releases from official sources before trading.</p>
+ <iframe title="Economic calendar" src="https://www.tradingview.com/widgetembed/?frameElementId=economic_calendar&symbol=FX%3AEURUSD&interval=1D&hidesidetoolbar=1&symboledit=1&saveimage=0&toolbarbg=090910&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&studies=[]&locale=en"></iframe>
+</div>
+
+<div class="card">
+ <h2>Risk Management</h2>
+ <p>Risk per trade: <b>0.5% suggested demo setting</b></p>
+ <p>Risk/Reward target: <b>1:2 minimum for testing</b></p>
+ <p>Execution: <b>Manual / Demo only</b></p>
+ <p class="small">No orders are placed. No win rate is assumed.</p>
+</div>
+
+<div class="card">
+ <h2>Scanner Status</h2>
+ <p id="status">Starting scanner...</p>
+ <p class="small">This browser page scans only while it is open. It is not a 24/7 cloud service.</p>
+</div>
+
 <script>
-const p=document.getElementById("price");
-const s=document.getElementById("status");
-function connect(){
-let ws=new WebSocket("wss://stream.binance.com:9443/ws/btcusdt@trade");
-ws.onopen=()=>s.innerText="LIVE CONNECTION";
-ws.onmessage=e=>{
-let d=JSON.parse(e.data);
-p.innerText="$"+Number(d.p).toFixed(2);
-};
-ws.onerror=()=>s.innerText="Connection error";
-ws.onclose=()=>{s.innerText="Reconnecting...";setTimeout(connect,3000)};
+const intervals=[
+ ["1W","1w"],["1D","1d"],["4H","4h"],["1H","1h"],
+ ["15M","15m"],["5M","5m"],["3M","3m"]
+];
+let results={};
+let busy=false;
+
+async function getKlines(interval){
+ const url="https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval="+interval+"&limit=100";
+ const r=await fetch(url);
+ if(!r.ok) throw new Error("Binance HTTP "+r.status);
+ return await r.json();
 }
-connect();
+function analyse(c){
+ const bars=c.map(x=>({o:+x[1],h:+x[2],l:+x[3],cl:+x[4],v:+x[5]}));
+ const last=bars[bars.length-1];
+ const prev=bars.slice(-21,-1);
+ const highs=prev.map(x=>x.h), lows=prev.map(x=>x.l);
+ const swingHigh=Math.max(...highs), swingLow=Math.min(...lows);
+ const bullishSweep=last.l<swingLow && last.cl>swingLow;
+ const bearishSweep=last.h>swingHigh && last.cl<swingHigh;
+ const bullishMSS=last.cl>swingHigh;
+ const bearishMSS=last.cl<swingLow;
+ const bullishFVG=bars.slice(-3).length===3 &&
+   bars[bars.length-3].h<last.l;
+ const bearishFVG=bars[bars.length-3].l>last.h;
+ const ema=bars.slice(-20).reduce((s,x)=>s+x.cl,0)/20;
+ const trend=last.cl>ema?"Bullish":"Bearish";
+ const trs=bars.slice(-15).map((x,i,a)=>{
+  const p=a[Math.max(0,i-1)];
+  return Math.max(x.h-x.l,Math.abs(x.h-p.cl),Math.abs(x.l-p.cl));
+ });
+ const atr=trs.reduce((s,x)=>s+x,0)/trs.length;
+ return {last,swingHigh,swingLow,bullishSweep,bearishSweep,
+ bullishMSS,bearishMSS,bullishFVG,bearishFVG,trend,atr};
+}
+function cell(v){return v?"YES":"—"}
+function render(){
+ let html="";
+ for(const [name] of intervals){
+  const a=results[name];
+  if(!a){html+="<tr><td>"+name+"</td><td>...</td><td>...</td><td>...</td><td>...</td></tr>";continue}
+  const liq=a.bullishSweep?"Bull LS":a.bearishSweep?"Bear LS":"—";
+  const mss=a.bullishMSS?"Bull":a.bearishMSS?"Bear":"—";
+  const fvg=a.bullishFVG?"Bull FVG":a.bearishFVG?"Bear FVG":"—";
+  html+="<tr><td>"+name+"</td><td>"+a.trend+"</td><td>"+liq+"</td><td>"+mss+"</td><td>"+fvg+"</td></tr>";
+ }
+ document.getElementById("scanner").innerHTML=html;
+}
+async function scanAll(){
+ if(busy)return;
+ busy=true;
+ document.getElementById("status").textContent="Scanning Binance candles...";
+ try{
+  for(const [name,interval] of intervals){
+   const candles=await getKlines(interval);
+   results[name]=analyse(candles);
+  }
+  render();
+  const a=results["1D"], five=results["5M"], three=results["3M"];
+  let msg="No complete multi-timeframe setup detected.";
+  if(a && five && three){
+   const bull=five.bullishSweep && three.bullishFVG && five.bullishMSS;
+   const bear=five.bearishSweep && three.bearishFVG && five.bearishMSS;
+   if(bull)msg="Potential bullish pattern detected. Manual confirmation required.";
+   if(bear)msg="Potential bearish pattern detected. Manual confirmation required.";
+  }
+  document.getElementById("signals").textContent=msg;
+  document.getElementById("bias").textContent=a.trend;
+  document.getElementById("atr").textContent=three.atr.toFixed(2)+" USDT (3M estimate)";
+  document.getElementById("volume").textContent=three.last.v.toFixed(2)+" BTC (3M candle)";
+  document.getElementById("status").textContent="Last scan: "+new Date().toLocaleTimeString();
+ }catch(e){
+  document.getElementById("status").textContent="Data error: "+e.message;
+ }
+ busy=false;
+}
+async function priceFeed(){
+ try{
+  const r=await fetch("https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT");
+  const d=await r.json();
+  document.getElementById("price").textContent="$"+Number(d.price).toLocaleString("en-US");
+  document.getElementById("connection").textContent="LIVE DATA";
+  document.getElementById("connection").className="pill good";
+  document.getElementById("updated").textContent="Updated "+new Date().toLocaleTimeString();
+ }catch(e){
+  document.getElementById("connection").textContent="Feed unavailable";
+ }
+}
+priceFeed();
+scanAll();
+setInterval(priceFeed,5000);
+setInterval(scanAll,30000);
 </script>
 </body>
 </html>
