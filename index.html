@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rajput's Trading Bot</title>
+<style>
+body{background:#09090f;color:white;font-family:Arial;padding:20px}
+h1{color:#c084fc;text-align:center}
+.card{background:#1b1725;border:1px solid #7545a8;border-radius:15px;padding:18px;margin:15px 0}
+.price{font-size:30px;color:#c084fc}
+.status{color:#a78bfa}
+</style>
+</head>
+<body>
+<h1>RAJPUT'S TRADING BOT</h1>
+<div class="card">
+<h2>BTC / USDT</h2>
+<div class="price" id="price">Connecting...</div>
+<p class="status" id="status">Connecting to Binance</p>
+</div>
+<div class="card">
+<h3>Trading Analysis</h3>
+<p>Liquidity Sweep: Waiting</p>
+<p>MSS / Displacement: Waiting</p>
+<p>IFVG: Waiting</p>
+<p>No verified trade signal yet.</p>
+</div>
+<script>
+const p=document.getElementById("price");
+const s=document.getElementById("status");
+function connect(){
+let ws=new WebSocket("wss://stream.binance.com:9443/ws/btcusdt@trade");
+ws.onopen=()=>s.innerText="LIVE CONNECTION";
+ws.onmessage=e=>{
+let d=JSON.parse(e.data);
+p.innerText="$"+Number(d.p).toFixed(2);
+};
+ws.onerror=()=>s.innerText="Connection error";
+ws.onclose=()=>{s.innerText="Reconnecting...";setTimeout(connect,3000)};
+}
+connect();
+</script>
+</body>
+</html>
